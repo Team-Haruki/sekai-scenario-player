@@ -50,7 +50,7 @@ Characters need `model_manifest.json`, the models and the motions. Anything else
 - `modelDir` is relative to the asset base.
 - Motions are looked up under `motionDir/motionBase`; all costumes of a character share one motion library.
 
-The asset server generates this file by scanning the whole tree: each costume gets the `*_motion_base` whose name is its longest prefix (`v2_15nene_casual` → `v2_15nene_motion_base`). You can also skip the file and pass the manifest object through the `models` option.
+The asset server generates this file by scanning the whole tree: each costume gets the `*_motion_base` whose name is its longest prefix (`v2_15nene_casual` → `v2_15nene_motion_base`). Back-view costumes end in `_back` after the outfit name and use the character's own back library (`v2_20mizuki_culture_back` → `v2_20mizuki_back_motion_base`) when there is one. You can also skip the file and pass the manifest object through the `models` option.
 
 ### ui/
 

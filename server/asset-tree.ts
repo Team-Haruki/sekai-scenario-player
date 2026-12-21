@@ -291,6 +291,12 @@ class LiveTree {
           bases.push([name.slice(0, -"_motion_base".length), path.dirname(rel)]);
         }
       bases.sort((x, y) => y[0].length - x[0].length);
+      // Back-view costumes put the outfit before the suffix ("v2_20mizuki_culture_back"),
+      // so their library, "v2_20mizuki_back_motion_base", is not a prefix of the name.
+      const backBase = (costume: string) =>
+        /_back\d*$/.test(costume)
+          ? bases.find(([prefix]) => prefix.endsWith("_back") && costume.startsWith(prefix.slice(0, -"back".length)))
+          : undefined;
       const out: Record<string, unknown> = {};
       for (const [rel, dir] of walkAll(path.join(lib, "model"), 5)) {
         const model3 = fs.readdirSync(dir).find((f) => f.endsWith(".model3"));
@@ -298,6 +304,7 @@ class LiveTree {
         const costume = path.basename(rel);
         // a v2 costume without its own library falls back to the v1 one
         const base =
+          backBase(costume) ??
           bases.find(([prefix]) => costume.startsWith(prefix)) ??
           bases.find(([prefix]) => costume.replace(/^v2_/, "").startsWith(prefix));
         if (!base) continue;
