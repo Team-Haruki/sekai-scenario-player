@@ -213,7 +213,7 @@ Members and what they return:
 | `bgm(id, ctx)`, `se(id, ctx)`, `voice(scenarioId, voiceId, ctx, info)`, `background(id, ctx)` | `AssetUrls`: one URL, or candidate URLs tried in order until one loads; `null` / `[]` skips the asset. `info.character2dId` is the speaker of a voice (absent for full-screen text), for trees that file voices by character |
 | `bgmSequence?(id, ctx)` | optional: candidate URLs of the cue's block-sequence descriptor (`sequence.json`, its waveforms beside it), or `null` when the host has none. A cue without a descriptor plays the `bgm` track; see [Block-sequence BGM](assets.md#block-sequence-bgm) |
 | `movie(name, ctx)` | a URL, or `null` to skip the movie |
-| `texture?(url, ctx)` | optional: where to load a texture the model3 names, given its absolute URL: one URL, or candidates tried in order (a smaller copy, then `url`). Omit to load `url` itself |
+| `texture?(url, ctx)` | optional: where to load a texture the model3 names, given its absolute URL: one URL, or candidates tried in order (a smaller copy, then `url`). Omit, or return `null` / `[]`, to load `url` itself |
 | `fallback?(url)` | optional: the same file on another host, tried when `url`'s host fails (see [Fallback host](#fallback-host)); `null` / `undefined` for none |
 
 `ctx` is the episode being loaded, `{ scenario, data }`, where `data` is the `context` passed to `load()`. That lets a resolver depend on the episode, for example look in different folders for card stories:

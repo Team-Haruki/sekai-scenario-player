@@ -23,6 +23,8 @@ test('a resolver names candidates for a texture; without the hook the URL itself
   expect(bindAssets(createAssetResolver('https://assets.example/'), ctx).texture(PNG)).toEqual([PNG]);
   const r = createAssetResolver('https://assets.example/', { texture: (url) => [COPY, url] });
   expect(bindAssets(r, ctx).texture(PNG)).toEqual([COPY, PNG]);
+  for (const none of [null, []])
+    expect(bindAssets(createAssetResolver('https://assets.example/', { texture: () => none }), ctx).texture(PNG)).toEqual([PNG]);
   const chosen = new Map([[candidatesKey([COPY, PNG]), PNG]]);
   expect(bindAssets(r, ctx, chosen).texture(PNG)).toEqual([PNG, COPY]);
 });

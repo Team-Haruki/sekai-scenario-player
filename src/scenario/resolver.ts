@@ -51,8 +51,8 @@ export interface AssetResolver {
   physics?(entry: ModelManifestEntry, ctx: LoadContext): string | null | undefined;
   /**
    * Where to load a texture the model3 names, given its absolute URL: one URL,
-   * or candidates tried in order (a smaller copy, then `url`). Omit to load
-   * `url` itself.
+   * or candidates tried in order (a smaller copy, then `url`). Omit, or return
+   * `null` / `[]`, to load `url` itself.
    */
   texture?(url: string, ctx: LoadContext): AssetUrls;
   /** A motion3 clip of the costume (`kind` = body motion or facial); `null` = the costume has none. */
@@ -138,7 +138,10 @@ export function bindAssets(r: AssetResolver, ctx: LoadContext, chosen?: Readonly
   return {
     model: (m) => r.model(m, ctx),
     physics: (m) => r.physics?.(m, ctx),
-    texture: (url) => pick(r.texture ? r.texture(url, ctx) : url),
+    texture: (url) => {
+      const urls = list(r.texture?.(url, ctx) ?? null);
+      return pick(urls.length ? urls : url);
+    },
     motion: (m, kind, name) => r.motion(m, kind, name, ctx),
     bgm: (id) => pick(r.bgm(id, ctx)),
     bgmSequence: (id) => list(r.bgmSequence?.(id, ctx) ?? null),

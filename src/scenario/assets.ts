@@ -142,8 +142,8 @@ export class CharacterModel {
       if (settings.FileReferences.Physics) releases.push(fetchAhead([near(settings.FileReferences.Physics)]));
       // the textures load now, beside the runtime, through net.ts (handed-in
       // files, the load count); the library gets object URLs for them
-      const textures: Promise<string>[] = (settings.FileReferences.Textures ?? []).map((t: string) =>
-        fetchTexture(assets.texture(near(t))).then((b) => URL.createObjectURL(b)),
+      const textures: Promise<string>[] = (settings.FileReferences.Textures ?? []).map(async (t: string) =>
+        URL.createObjectURL(await fetchTexture(assets.texture(near(t)))),
       );
       releases.push(() => void Promise.allSettled(textures).then((rs) => rs.forEach((r) => r.status === "fulfilled" && URL.revokeObjectURL(r.value))));
 

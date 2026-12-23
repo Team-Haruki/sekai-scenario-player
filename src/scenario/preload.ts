@@ -103,7 +103,10 @@ export function collectItems({ scenario: scn, manifest, assets, extra = [], task
       const refs = settings?.FileReferences ?? {};
       const out: Item[] = [];
       if (refs.Moc) out.push({ urls: [near(refs.Moc)] });
-      for (const t of refs.Textures ?? []) out.push({ urls: assets.texture(near(t)), list: true });
+      for (const t of refs.Textures ?? []) {
+        const urls = assets.texture(near(t));
+        if (urls.length) out.push({ urls, list: true });
+      }
       const phys = physics === null ? null : (physics ?? refs.Physics);
       if (phys) out.push({ urls: [near(phys)] });
       return out;
