@@ -49,6 +49,12 @@ export interface AssetResolver {
    * the model3 or absolute; `null` drops physics. Omit to keep the reference.
    */
   physics?(entry: ModelManifestEntry, ctx: LoadContext): string | null | undefined;
+  /**
+   * Where to load a texture the model3 names, given its absolute URL: one URL,
+   * or candidates tried in order (a smaller copy, then `url`). Omit to load
+   * `url` itself.
+   */
+  texture?(url: string, ctx: LoadContext): AssetUrls;
   /** A motion3 clip of the costume (`kind` = body motion or facial); `null` = the costume has none. */
   motion(entry: ModelManifestEntry, kind: "motion" | "facial", name: string, ctx: LoadContext): string | null;
   bgm(id: string, ctx: LoadContext): AssetUrls;
@@ -102,6 +108,7 @@ const list = (u: AssetUrls): string[] => (u == null ? [] : typeof u === "string"
 export interface EpisodeAssets {
   model(entry: ModelManifestEntry): string;
   physics(entry: ModelManifestEntry): string | null | undefined;
+  texture(url: string): string[];
   motion(entry: ModelManifestEntry, kind: "motion" | "facial", name: string): string | null;
   bgm(id: string): string[];
   bgmSequence?(id: string): string[];
@@ -131,6 +138,7 @@ export function bindAssets(r: AssetResolver, ctx: LoadContext, chosen?: Readonly
   return {
     model: (m) => r.model(m, ctx),
     physics: (m) => r.physics?.(m, ctx),
+    texture: (url) => pick(r.texture ? r.texture(url, ctx) : url),
     motion: (m, kind, name) => r.motion(m, kind, name, ctx),
     bgm: (id) => pick(r.bgm(id, ctx)),
     bgmSequence: (id) => list(r.bgmSequence?.(id, ctx) ?? null),

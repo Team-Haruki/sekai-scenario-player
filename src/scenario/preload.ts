@@ -50,7 +50,7 @@ interface Item {
   names?: (json: any, url: string) => Item[];
   /** not a file: something to wait for (a font face) */
   task?: () => Promise<unknown>;
-  /** a resolver candidate list (bgm, se, voice, background): its outcome goes in `chosen` */
+  /** a resolver candidate list (texture, bgm, se, voice, background): its outcome goes in `chosen` */
   list?: boolean;
 }
 
@@ -103,7 +103,7 @@ export function collectItems({ scenario: scn, manifest, assets, extra = [], task
       const refs = settings?.FileReferences ?? {};
       const out: Item[] = [];
       if (refs.Moc) out.push({ urls: [near(refs.Moc)] });
-      for (const t of refs.Textures ?? []) out.push({ urls: [near(t)] });
+      for (const t of refs.Textures ?? []) out.push({ urls: assets.texture(near(t)), list: true });
       const phys = physics === null ? null : (physics ?? refs.Physics);
       if (phys) out.push({ urls: [near(phys)] });
       return out;

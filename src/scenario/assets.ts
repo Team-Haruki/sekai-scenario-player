@@ -4,8 +4,22 @@
 import type { Live2DModel } from "@sekai-world/pixi-live2d-display-mulmotion/cubism4";
 import { BIG_FILE_TIMEOUT, aheadJson, fetchAhead, getLive2D } from "./live2d";
 import { fetchBlob, fetchJson } from "./net";
+import { HttpError } from "./hosts";
 import type { EpisodeAssets, ModelManifest } from "./resolver";
 import type { ScenarioSceneData } from "./types";
+
+/** The first candidate that loads; the last one's error when none does. */
+export async function fetchTexture(urls: string[]): Promise<Blob> {
+  let failure: unknown = new Error("no texture candidate");
+  for (const url of urls)
+    try {
+      return await fetchBlob(url, { timeoutMs: BIG_FILE_TIMEOUT });
+    } catch (e) {
+      failure = e;
+      if (!(e instanceof HttpError)) console.warn("texture failed", url, (e as Error).message);
+    }
+  throw failure;
+}
 
 // Per-Character2dId sets of motion/facial names referenced anywhere in the
 // scenario, so a loaded model lists exactly the motions it might play.
@@ -129,7 +143,7 @@ export class CharacterModel {
       // the textures load now, beside the runtime, through net.ts (handed-in
       // files, the load count); the library gets object URLs for them
       const textures: Promise<string>[] = (settings.FileReferences.Textures ?? []).map((t: string) =>
-        fetchBlob(near(t), { timeoutMs: BIG_FILE_TIMEOUT }).then((b) => URL.createObjectURL(b)),
+        fetchTexture(assets.texture(near(t))).then((b) => URL.createObjectURL(b)),
       );
       releases.push(() => void Promise.allSettled(textures).then((rs) => rs.forEach((r) => r.status === "fulfilled" && URL.revokeObjectURL(r.value))));
 
