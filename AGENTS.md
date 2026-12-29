@@ -87,8 +87,8 @@ All commit subjects follow:
 
 Workflows reuse the shared workflows in [seiunx-dev/ci-templates](https://github.com/seiunx-dev/ci-templates) (`@v1`); the files in `.github/workflows` are thin callers. Reuse the templates first; add a custom job only when a template genuinely cannot do it, with a comment saying why, and fix template gaps upstream.
 
-- `ci.yml` (`CI`): main pushes, PRs to main, manual dispatch. `Web` (`node-ci.yml`: `npm ci --ignore-scripts`, typecheck, build), `Workflow lint` (`actionlint.yml`), and `CI OK`, the aggregate job and the only check to require.
-- `Sonar` in `ci.yml` uses `sonar.yml` after `Web`, with the organization `SONAR_TOKEN` secret. Scan upload is included in `CI OK`; the quality gate is reported separately. Automatic analysis in SonarQube Cloud is disabled. No coverage artifacts are produced yet, and template-pin rule suppression is disabled.
+- `ci.yml` (`CI`): main pushes, PRs to main, manual dispatch. `Web` (`node-ci.yml`: `npm ci --ignore-scripts`, typecheck, build, tests with coverage), `Workflow lint` (`actionlint.yml`), and `CI OK`, the aggregate job and the only check to require.
+- `Sonar` in `ci.yml` uses `sonar.yml` after `Web`, with the organization `SONAR_TOKEN` secret. Scan upload is included in `CI OK`; the quality gate is reported separately. Automatic analysis in SonarQube Cloud is disabled. It gets the coverage that `Web` writes with `npm run test:coverage`; template-pin rule suppression is disabled.
 - `release.yml` (`Release`): `v*` tags (dry run on manual dispatch). `release-gate.yml` checks the tag against `package.json` and waits for `CI OK`; a custom `Pack` job runs `npm pack` (the templates have no npm pack job); `gh-release.yml` publishes the tarball with the notes in `docs/releases/<tag>.md`. Flow: bump `version` in a PR → merge → tag `v<version>` on main.
 - `pages.yml` (`Pages`): `pages.yml` template; builds `dist/site` on every run, deploys to GitHub Pages on pushes to main. The template sets up bun only; the npm build uses the runner image's Node.
 - Dependabot (`.github/dependabot.yml`): weekly npm and GitHub Actions updates with the `[Chore] ` prefix. PixiJS stays on v7 (the Live2D plugin targets it).
@@ -101,4 +101,4 @@ Release notes follow the org standard in [seiunx-dev/ci-templates/RELEASE_NOTES.
 - Title every release with the tag only, for example `v0.1.0`.
 - Publish tags with an `-alpha`, `-beta` or `-rc` suffix as pre-releases and every other tag as a regular release; every tag gets a release.
 - Omit empty sections, and end every item with its PR number `(#123)`, or the short commit SHA when there is no PR.
-- No workflow publishes releases here; if a release is created with GitHub's auto-generated notes, rewrite them to the standard right after it is published.
+- `release.yml` publishes the release with `docs/releases/<tag>.md` as its text, so write that file in the PR that bumps the version.
